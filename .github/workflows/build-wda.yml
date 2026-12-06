@@ -30,6 +30,7 @@ jobs:
           echo "Tim thay: $APP"
           mkdir Payload
           cp -r "$APP" Payload/
+          find Payload -name "*.dSYM" -type d -prune -exec rm -rf {} +
           zip -r WDA.ipa Payload
 
       - name: Luu file ipa de tai ve
