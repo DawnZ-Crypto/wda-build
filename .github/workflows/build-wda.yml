@@ -1,0 +1,39 @@
+name: Build WDA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Tai ma nguon WDA
+        run: git clone --depth 1 https://github.com/appium/WebDriverAgent.git
+
+      - name: Build WDA cho iPhone that
+        working-directory: WebDriverAgent
+        run: |
+          xcodebuild build-for-testing \
+            -project WebDriverAgent.xcodeproj \
+            -scheme WebDriverAgentRunner \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Dong goi thanh file ipa
+        working-directory: WebDriverAgent
+        run: |
+          APP=$(find build/Build/Products -name "WebDriverAgentRunner-Runner.app" -type d | head -n 1)
+          echo "Tim thay: $APP"
+          mkdir Payload
+          cp -r "$APP" Payload/
+          zip -r WDA.ipa Payload
+
+      - name: Luu file ipa de tai ve
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDA-ipa
+          path: WebDriverAgent/WDA.ipa
