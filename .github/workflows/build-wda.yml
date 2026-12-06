@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Tai ma nguon WDA
         run: git clone --depth 1 https://github.com/appium/WebDriverAgent.git
